@@ -43,3 +43,4 @@ schema:
 ports:
   5580/tcp: null
 startup: services
+supervisor_api_tcp: false
