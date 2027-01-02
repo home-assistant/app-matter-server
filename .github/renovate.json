@@ -44,6 +44,13 @@
       "commitMessageExtra": "to {{newValue}}"
     },
     {
+      "description": "The native modules of the Matter Server image need the same Node.js major version",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Dockerfile ARGs pin image components, so title their PRs \"Update <name> to <version>\"",
       "matchManagers": ["custom.regex"],
       "commitMessageTopic": "{{depName}}"

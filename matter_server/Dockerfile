@@ -1,15 +1,19 @@
-# Base image updated by Renovate
+# Matter Server image, updated by Renovate
 ARG BUILD_FROM=ghcr.io/matter-js/matterjs-server:1.6.2@sha256:586a52ccca1f6818f852751c0df6668a5111fc25384bb24478a27b566b994dbb
-FROM ${BUILD_FROM}
+FROM ${BUILD_FROM} AS matter-server
 
-# The matter.js base image runs as an unprivileged user; the app requires root
-# for s6-overlay and for Bluetooth via Noble raw HCI access.
-# hadolint ignore=DL3002
-USER root
+# Keep the Debian release and Node.js major version in step with the Matter
+# Server image: its native modules are compiled for them.
+# The app runs as root, the default user of this image: s6-overlay and Bluetooth
+# via Noble raw HCI access require it.
+FROM node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7
+
+COPY --from=matter-server /app /app
 
 # Default ENV
 ENV \
     LOG_LEVEL="" \
+    MATTER_LOG_FORMAT="ansi" \
     LANG="C.UTF-8" \
     DEBIAN_FRONTEND="noninteractive" \
     CURL_CA_BUNDLE="/etc/ssl/certs/ca-certificates.crt" \
@@ -41,6 +45,7 @@ RUN \
         ca-certificates \
         xz-utils \
         iproute2 \
+        iputils-ping \
     && mkdir -p /usr/share/man/man1 \
     \
     && if [ -z "${TARGETARCH}" ]; then \
@@ -87,6 +92,9 @@ WORKDIR /root
 ENTRYPOINT ["/init"]
 
 COPY rootfs /
+
+HEALTHCHECK --interval=60s --timeout=10s --start-period=900s --start-interval=5s --retries=6 \
+    CMD curl -fsS -o /dev/null -m 5 http://localhost:5580/health || exit 1
 
 LABEL \
     org.opencontainers.image.title="Home Assistant App: Matter Server" \
