@@ -1,16 +1,21 @@
 ---
 name-template: "$RESOLVED_VERSION"
 tag-template: "$RESOLVED_VERSION"
-change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
+pr-template: "- $CHANGE_TITLE @$CHANGE_AUTHOR ($CHANGE_REFERENCE)"
 no-changes-template: "- No changes"
-version-resolver:
-  major:
-    labels:
-      - breaking-change
-  minor:
-    labels:
-      - new-feature
-      - enhancement
-  default: patch
+categories:
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      labels:
+        - breaking-change
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      labels:
+        - new-feature
+        - enhancement
+  - type: "version-resolver"
+    semver-increment: "patch"
 template: |
   $CHANGES
